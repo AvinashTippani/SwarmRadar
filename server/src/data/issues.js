@@ -1,0 +1,222 @@
+const { v4: uuidv4 } = require("uuid");
+
+const issues = [
+  {
+    id: uuidv4(),
+    severity: "P1",
+    title: "Copilot suggestions not loading during live calls",
+    productArea: "Copilot",
+    mergedSources: 2,
+    age: "2h",
+    customer: "Blue Stream",
+    tenantId: "BSTREAM-4471",
+    source: "Salesforce",
+    suggestedOwner: "Agent-Copilot team",
+    status: "New",
+    raisedBy: "Brett C. (CSM)",
+    aiHypothesis: {
+      confidence: 82,
+      description:
+        "Suggestion endpoint latency spiked after the latest release deploy; requests time out and return empty. Matches the empty-result pattern in internal ticket.",
+      evidence: [
+        "internal ticket",
+        "the latest release deploy log",
+        "Slack #blue-stream",
+      ],
+    },
+    suggestedFix:
+      "Roll back the suggestion-timeout config to the pre-latest-release value and return an explicit timeout error instead of an empty response.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P1",
+    title: "Evaluation dashboard intermittently shows empty results",
+    productArea: "AI Agent Evaluations",
+    mergedSources: null,
+    age: "3h",
+    customer: "Cordova Bank",
+    tenantId: "CRDV-5560",
+    source: "AWS",
+    suggestedOwner: "Evaluations team",
+    status: "New",
+    raisedBy: "Lisa M. (TAM)",
+    aiHypothesis: {
+      confidence: 74,
+      description:
+        "Evaluation results cache is being invalidated prematurely by a race condition in the refresh job. Dashboard shows empty until the next scheduled rebuild.",
+      evidence: ["AWS support case", "evaluation-cache-miss logs"],
+    },
+    suggestedFix:
+      "Add a lock to the cache refresh job to prevent concurrent invalidation. Implement a stale-while-revalidate pattern for the dashboard query.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P2",
+    title: 'AutoSummary marks correct summaries as "Ignored"',
+    productArea: "AutoSummary",
+    mergedSources: null,
+    age: "1d",
+    customer: "Northwind Telecom",
+    tenantId: "NWT-2093",
+    source: "Teams",
+    suggestedOwner: "Integrations team",
+    status: "Triaged",
+    raisedBy: "Mark D. (Support)",
+    aiHypothesis: {
+      confidence: 68,
+      description:
+        'A recent model update changed the confidence threshold, causing valid summaries below 0.85 to be classified as "Ignored" rather than "Accepted".',
+      evidence: ["Teams channel report", "model version diff"],
+    },
+    suggestedFix:
+      "Revert the confidence threshold to 0.72 or retrain the classifier with the updated model outputs.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P2",
+    title: "Observability export: Agent Name column is blank",
+    productArea: "Observability Dashboard",
+    mergedSources: null,
+    age: "1d",
+    customer: "Vertex Health",
+    tenantId: "VTX-8812",
+    source: "Email",
+    suggestedOwner: "Integrations team",
+    status: "New",
+    raisedBy: "Sarah K. (CSM)",
+    aiHypothesis: {
+      confidence: 79,
+      description:
+        "The export query joins on agent_id but the new agent table uses agent_uuid. Column returns NULL for all rows.",
+      evidence: ["email thread", "export SQL query log"],
+    },
+    suggestedFix:
+      "Update the export query to join on agent_uuid instead of agent_id. Add a regression test for export column completeness.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P2",
+    title: "Rules engine not triggering on configured keyword",
+    productArea: "Rules Engine",
+    mergedSources: null,
+    age: "2d",
+    customer: "Sunrise Insurance",
+    tenantId: "SUN-3391",
+    source: "Salesforce",
+    suggestedOwner: "Integrations team",
+    status: "Triaged",
+    raisedBy: "Tom R. (Support)",
+    aiHypothesis: {
+      confidence: 71,
+      description:
+        "Keyword matching switched to case-sensitive after the i18n update. Customer's keywords are lowercase but incoming text is mixed-case.",
+      evidence: ["Salesforce case", "rules-engine changelog"],
+    },
+    suggestedFix:
+      "Restore case-insensitive matching as the default. Add a toggle for case-sensitive mode in the rules config UI.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P3",
+    title: "ROI numbers don't match between Home and Actions pages",
+    productArea: "Agentic Analytics",
+    mergedSources: null,
+    age: "2d",
+    customer: "Metro Logistics",
+    tenantId: "MTL-1177",
+    source: "Slack",
+    suggestedOwner: "New Analytics team",
+    status: "New",
+    raisedBy: "Amy L. (CSM)",
+    aiHypothesis: {
+      confidence: 65,
+      description:
+        "Home page uses a 30-day rolling window while Actions page uses calendar month. The two queries diverge mid-month.",
+      evidence: ["Slack thread", "analytics query definitions"],
+    },
+    suggestedFix:
+      "Align both pages to use the same date window (recommend calendar month). Surface the date range in the UI header.",
+  },
+  {
+    id: uuidv4(),
+    severity: "P3",
+    title: "Knowledge answers cite an outdated article",
+    productArea: "Knowledge",
+    mergedSources: null,
+    age: "3d",
+    customer: "Pioneer Retail",
+    tenantId: "PIO-6642",
+    source: "Teams",
+    suggestedOwner: "Knowledge team",
+    status: "New",
+    raisedBy: "Dan W. (Support)",
+    aiHypothesis: {
+      confidence: 60,
+      description:
+        "The knowledge index was last rebuilt before the article was updated. Stale embeddings still point to the old version.",
+      evidence: ["Teams message", "knowledge index rebuild log"],
+    },
+    suggestedFix:
+      "Trigger an incremental re-index for the affected article. Set up a webhook to auto-reindex on article publish.",
+  },
+];
+
+// Simulated new issues for the "Simulate" feature
+const simulatedIssues = [
+  {
+    severity: "P1",
+    title: "Voice bot dropping calls after 30 seconds",
+    productArea: "Voice Bot",
+    customer: "Apex Financial",
+    tenantId: "APEX-9921",
+    source: "Salesforce",
+    suggestedOwner: "Voice team",
+    raisedBy: "Karen P. (TAM)",
+    aiHypothesis: {
+      confidence: 88,
+      description:
+        "WebSocket keepalive interval was doubled in the latest deploy, causing the voice gateway to close idle connections after 30s instead of 60s.",
+      evidence: ["Salesforce escalation", "gateway timeout logs"],
+    },
+    suggestedFix:
+      "Revert the keepalive interval to 15s. Add a client-side reconnection handler for graceful recovery.",
+  },
+  {
+    severity: "P1",
+    title: "Chat routing sends all tickets to default queue",
+    productArea: "Chat Routing",
+    customer: "Delta Healthcare",
+    tenantId: "DLTA-3304",
+    source: "Email",
+    suggestedOwner: "Routing team",
+    raisedBy: "Mike J. (CSM)",
+    aiHypothesis: {
+      confidence: 76,
+      description:
+        "Skill-based routing config was reset during the tenant migration. All routing rules point to the default skill group.",
+      evidence: ["email from customer", "routing config snapshot"],
+    },
+    suggestedFix:
+      "Restore the routing rules from the pre-migration backup. Add a config validation step to the migration pipeline.",
+  },
+  {
+    severity: "P2",
+    title: "Dashboard latency spike during peak hours",
+    productArea: "Analytics Dashboard",
+    customer: "GlobalTech Solutions",
+    tenantId: "GLBT-7712",
+    source: "Teams",
+    suggestedOwner: "Platform team",
+    raisedBy: "Nina S. (Support)",
+    aiHypothesis: {
+      confidence: 72,
+      description:
+        "Aggregation queries are not using the partitioned index. Full table scans during peak traffic cause 10x latency.",
+      evidence: ["Teams report", "slow query log"],
+    },
+    suggestedFix:
+      "Add partition pruning hints to the aggregation queries. Consider pre-computing peak-hour rollups.",
+  },
+];
+
+module.exports = { issues, simulatedIssues };
