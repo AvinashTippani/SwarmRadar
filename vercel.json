@@ -1,0 +1,14 @@
+{
+  "buildCommand": "cd client && npm install && npm run build",
+  "outputDirectory": "client/build",
+  "rewrites": [
+    { "source": "/api/issues/(.*)", "destination": "/api/issues" },
+    { "source": "/api/issues", "destination": "/api/issues" }
+  ],
+  "functions": {
+    "api/issues.js": {
+      "memory": 256,
+      "maxDuration": 10
+    }
+  }
+}
